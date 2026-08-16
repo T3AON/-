@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>مغسلة التعاون | خدمات تنظيف السيارات والدراجات والسجاد</title>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-blue: #00e5ff;
+            --text-color: #ffffff;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --hover-bg: #283548;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-top: 75px;
+        }
+
+        /* شاشة البداية */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100dvh;
+            z-index: 9999;
+            background-image: url('https://i.postimg.cc/wTJbFHS5/file-00000000acac81f485d42db724c24c88.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #000;
+            touch-action: none;
+            overflow: hidden;
+            transition: opacity 0.5s ease;
+        }
+
+        #start-btn {
+            position: absolute;
+            bottom: 4.5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 72%;
+            height: 6.5%;
+            border-radius: 50px;
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            -webkit-tap-highlight-color: transparent;
+            cursor: pointer;
+            z-index: 10000;
+        }
+
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* الشريط العلوي */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 75px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0 5%;
+            z-index: 1000;
+        }
+
+        .brand-logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo span {
+            color: var(--accent-blue);
+            text-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+        }
+
+        /* الواجهة الرئيسية */
+        .hero {
+            position: relative;
+            background:
+                linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95)),
+                url('https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=1200&q=80') center/cover;
+            padding: 100px 20px 90px;
+            text-align: center;
+            border-bottom: 3px solid var(--accent-blue);
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 30px;
+            color: #e2e8f0;
+        }
+
+        .btn-main {
+            background-color: var(--accent-blue);
+            color: #000;
+            padding: 14px 38px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-main:hover {
+            box-shadow: 0 0 20px var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .btn-main:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 60px 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: var(--accent-blue);
+            display: inline-block;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background-color: var(--accent-blue);
+            border-radius: 2px;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 30px 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 229, 255, 0.15);
+        }
+
+        .card h3 {
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .card ul {
+            list-style: none;
+        }
+
+        .card ul li {
+            margin-bottom: 12px;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .card ul li::before {
+            content: "✓";
+            color: var(--accent-blue);
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .delivery-box {
+            background: linear-gradient(135deg, var(--card-bg), #0f172a);
+            border: 1px solid var(--accent-blue);
+            border-radius: 16px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
+        }
+
+        .booking-form-wrapper {
+            background-color: var(--card-bg);
+            padding: 35px;
+            border-radius: 16px;
+            max-width: 650px;
+            margin: 0 auto;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card-bg);
+            text-align: right;
+        }
+
+        .price-table th,
+        .price-table td {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .price-table th {
+            background-color: #0b1120;
+            color: var(--accent-blue);
+            font-size: 1.1rem;
+        }
+
+        .success-message {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid #22c55e;
+            color: #86efac;
+            text-align: center;
+        }
+
+        .error-message {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .brand-logo {
+                font-size: 1.4rem;
+            }
+
+            .hero h1 {
+                font-size: 2.1rem;
+            }
+
+            .container {
+                padding: 40px 15px;
+            }
+
+            #splash-screen {
+                background-size: cover;
+            }
+
+            #start-btn {
+                width: 78%;
+                height: 6%;
+                bottom: 4.2%;
+            }
+
+            .booking-form-wrapper {
+                padding: 25px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- شاشة البداية -->
+    <div id="splash-screen">
+        <button id="start-btn" aria-label="ابدأ الآن"></button>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <nav class="navbar">
+        <a href="#" class="brand-logo">
+            🧼 <span>مغسلة التعاون</span>
+        </a>
+    </nav>
+
+    <!-- الواجهة الرئيسية -->
+    <section class="hero">
+        <h1>نظافة تفرق… وخدمة توصلك لحد عندك</h1>
+        <p>
+            أفضل خدمات تنظيف السيارات، الدراجات، والسجاد
+            بأحدث المعدات مع مغسلة التعاون
+        </p>
+
+        <a href="#booking" class="btn-main">
+            احجز موعدك الآن
+        </a>
+    </section>
+
+    <!-- الخدمات -->
+    <section class="container" id="services">
+
+        <div class="section-header">
+            <h2 class="section-title">🧽 خدماتنا المميزة</h2>
+        </div>
+
+        <div class="services-grid">
+
+            <div class="card">
+                <h3>🚗 غسيل السيارات</h3>
+                <ul>
+                    <li>غسيل خارجي</li>
+                    <li>غسيل داخلي</li>
+                    <li>تنظيف شامل</li>
+                    <li>تلميع الفرد</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>🏍️ غسيل الدراجات</h3>
+                <ul>
+                    <li>تنظيف كامل</li>
+                    <li>تلميع العجال والشرائح</li>
+                    <li>إزالة الأوساخ والشحوم الصعبة</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>🧼 غسيل السجاد</h3>
+                <ul>
+                    <li>استلام من باب المنزل</li>
+                    <li>غسيل وتعقيم وتجفيف</li>
+                    <li>توصيل مغلف بعد التنظيف</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- الاستلام والتوصيل -->
+    <section class="container">
+
+        <div class="delivery-box">
+
+            <h2 class="section-title" style="margin-bottom: 10px;">
+                📍 خدمة الاستلام والتوصيل
+            </h2>
+
+            <p class="section-desc">
+                مش قادر تيجي للمغسلة؟
+                إحنا نجيلك لحد باب البيت ونرجعلك حاجتك جديدة!
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- الحجز -->
+    <section class="container" id="booking">
+
+        <div class="section-header">
+
+            <h2 class="section-title">
+                📅 حجز موعد
+            </h2>
+
+            <p class="section-desc">
+                قم بملء البيانات وسيتم تسجيل الحجز مباشرة في النظام لتأكيده
+            </p>
+
+        </div>
+
+        <div class="booking-form-wrapper">
+
+            <form id="bookingForm">
+
+                <div class="form-group">
+
+                    <label>نوع الخدمة</label>
+
+                    <select id="serviceType" required>
+
+                        <option value="">
+                            اختر الخدمة...
+                        </option>
+
+                        <option value="غسيل سيارة">
+                            غسيل سيارة
+                        </option>
+
+                        <option value="غسيل دراجة نارية">
+                            غسيل دراجة نارية
+                        </option>
+
+                        <option value="غسيل سجاد">
+                            غسيل سجاد
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>اليوم والساعة</label>
+
+                    <input
+                        type="datetime-local"
+                        id="bookingDate"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>العنوان التفصيلي</label>
+
+                    <input
+                        type="text"
+                        id="address"
+                        placeholder="اسم الشارع، رقم المبنى، الحي..."
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>رقم الهاتف</label>
+
+                    <input
+                        type="tel"
+                        id="phoneNumber"
+                        placeholder="01xxxxxxxxx"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>طريقة الدفع المفضلة</label>
+
+                    <select id="paymentMethod">
+
+                        <option value="دفع نقدي (كاش)">
+                            دفع نقدي (كاش)
+                        </option>
+
+                        <option value="محفظة إلكترونية">
+                            محفظة إلكترونية
+                        </option>
+
+                        <option value="بطاقة بنكية">
+                            بطاقة بنكية
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn-main"
+                    style="width: 100%; border-radius: 8px; margin-top: 10px;"
+                >
+                    تأكيد الحجز
+                </button>
+
+            </form>
+
+            <div id="successMessage" class="success-message">
+                ✅ تم تسجيل الحجز بنجاح
+            </div>
+
+            <div id="errorMessage" class="error-message">
+                ❌ حدثت مشكلة أثناء حفظ الحجز، حاول مرة أخرى.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- الأسعار -->
+    <section class="container" id="prices">
+
+        <div class="section-header">
+
+            <h2 class="section-title">
+                💰 قائمة الأسعار
+            </h2>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="price-table">
+
+                <thead>
+
+                    <tr>
+                        <th>الخدمة</th>
+                        <th>السعر يبدأ من</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>غسيل سيارة</td>
+
+                        <td style="color: var(--accent-blue); font-weight: bold;">
+                            100 ج.م
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>غسيل دراجة</td>
+
+                        <td style="color: var(--accent-blue); font-weight: bold;">
+                            30 ج.م
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>غسيل سجادة</td>
+
+                        <td style="color: var(--accent-blue); font-weight: bold;">
+                            حسب الحجم (المتر)
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer>
+        © مغسلة التعاون - جميع الحقوق محفوظة
+    </footer>
+
+    <script>
+
+        /*
+         * ==========================================
+         * الاتصال بقاعدة بيانات Supabase
+         * ==========================================
+         */
+
+        const SUPABASE_URL =
+            "https://nikwicomdpwytafwuaya.supabase.co";
+
+        const SUPABASE_ANON_KEY =
+            "sb_publishable_q0E_3CbgJJXr1jcYuRCcXw_IhsoRwSu";
+
+        const supabaseClient =
+            window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY
+            );
+
+
+        /*
+         * ==========================================
+         * شاشة البداية
+         * ==========================================
+         */
+
+        const splash =
+            document.getElementById("splash-screen");
+
+        const startBtn =
+            document.getElementById("start-btn");
+
+        startBtn.addEventListener("click", function () {
+
+            splash.classList.add("fade-out");
+
+            setTimeout(function () {
+
+                splash.style.display = "none";
+
+            }, 500);
+
+        });
+
+
+        /*
+         * ==========================================
+         * منع اختيار وقت في الماضي
+         * ==========================================
+         */
+
+        const bookingDate =
+            document.getElementById("bookingDate");
+
+        const now =
+            new Date();
+
+        now.setMinutes(
+            now.getMinutes() -
+            now.getTimezoneOffset()
+        );
+
+        bookingDate.min =
+            now.toISOString().slice(0, 16);
+
+
+        /*
+         * ==========================================
+         * تسجيل الحجز في قاعدة البيانات
+         * ==========================================
+         */
+
+        const bookingForm =
+            document.getElementById("bookingForm");
+
+        const successMessage =
+            document.getElementById("successMessage");
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+
+        bookingForm.addEventListener(
+            "submit",
+            async function (e) {
+
+                e.preventDefault();
+
+                successMessage.style.display = "none";
+                errorMessage.style.display = "none";
+
+
+                const submitBtn =
+                    bookingForm.querySelector(
+                        'button[type="submit"]'
+                    );
+
+
+                const service =
+                    document.getElementById(
+                        "serviceType"
+                    ).value;
+
+
+                const rawDate =
+                    document.getElementById(
+                        "bookingDate"
+                    ).value;
+
+
+                const address =
+                    document.getElementById(
+                        "address"
+                    ).value.trim();
+
+
+                const phone =
+                    document.getElementById(
+                        "phoneNumber"
+                    ).value.trim();
+
+
+                const payment =
+                    document.getElementById(
+                        "paymentMethod"
+                    ).value;
+
+
+                if (
+                    !service ||
+                    !rawDate ||
+                    !address ||
+                    !phone
+                ) {
+
+                    alert(
+                        "من فضلك أكمل جميع بيانات الحجز."
+                    );
+
+                    return;
+                }
+
+
+                /*
+                 * تغيير شكل الزر أثناء الحفظ
+                 */
+
+                submitBtn.disabled = true;
+
+                submitBtn.textContent =
+                    "جاري حفظ الحجز...";
+
+
+                try {
+
+                    const bookingDateUTC =
+                        new Date(
+                            rawDate
+                        ).toISOString();
+
+
+                    const { data, error } =
+                        await supabaseClient
+                        .from("bookings")
+                        .insert([
+                            {
+                                service_type:
+                                    service,
+
+                                booking_date:
+                                    bookingDateUTC,
+
+                                address:
+                                    address,
+
+                                phone:
+                                    phone,
+
+                                payment_method:
+                                    payment,
+
+                                status:
+                                    "new"
+                            }
+                        ]);
+
+
+                    if (error) {
+
+                        console.error(
+                            "Supabase Error:",
+                            error
+                        );
+
+                        throw error;
+                    }
+
+
+                    /*
+                     * نجاح الحجز
+                     */
+
+                    bookingForm.reset();
+
+                    successMessage.style.display =
+                        "block";
+
+
+                    /*
+                     * إخفاء رسالة النجاح
+                     * بعد 5 ثواني
+                     */
+
+                    setTimeout(
+                        function () {
+
+                            successMessage.style.display =
+                                "none";
+
+                        },
+                        5000
+                    );
+
+
+                } catch (error) {
+
+                    console.error(
+                        error
+                    );
+
+                    errorMessage.style.display =
+                        "block";
+
+
+                    setTimeout(
+                        function () {
+
+                            errorMessage.style.display =
+                                "none";
+
+                        },
+                        5000
+                    );
+
+                }
+
+
+                /*
+                 * إعادة الزر لحالته الطبيعية
+                 */
+
+                submitBtn.disabled =
+                    false;
+
+                submitBtn.textContent =
+                    "تأكيد الحجز";
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
